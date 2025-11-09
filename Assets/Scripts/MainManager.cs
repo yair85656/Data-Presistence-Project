@@ -1,8 +1,11 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Random = UnityEngine.Random;
 
 public class MainManager : MonoBehaviour
 {
@@ -11,10 +14,13 @@ public class MainManager : MonoBehaviour
     public Rigidbody Ball;
 
     public Text ScoreText;
+    public Text HighScoreText;
+    public TextMeshProUGUI NameText;
     public GameObject GameOverText;
     
     private bool m_Started = false;
     private int m_Points;
+    private int m_HighScore;
     
     private bool m_GameOver = false;
 
@@ -36,14 +42,19 @@ public class MainManager : MonoBehaviour
                 brick.onDestroyed.AddListener(AddPoint);
             }
         }
+        MainSave.Instance.LoadPlayer();
     }
-
+    
     private void Update()
     {
+        NameText.text = MainSave.Instance.name;
+        m_HighScore = MainSave.Instance.Score;
+        HighScoreText.text = " High score : " + MainSave.Instance.Score + " Score holder: " + MainSave.Instance.m_name;
         if (!m_Started)
         {
             if (Input.GetKeyDown(KeyCode.Space))
             {
+
                 m_Started = true;
                 float randomDirection = Random.Range(-1.0f, 1.0f);
                 Vector3 forceDir = new Vector3(randomDirection, 1, 0);
@@ -55,6 +66,14 @@ public class MainManager : MonoBehaviour
         }
         else if (m_GameOver)
         {
+            if (m_Points > m_HighScore)
+            {
+                m_HighScore = m_Points;
+                MainSave.Instance.m_name = MainSave.Instance.name;
+                MainSave.Instance.Score = m_HighScore;
+                MainSave.Instance.SavePlayer();
+            }
+            HighScoreText.text = "High score : " + m_HighScore + "Score holder" + MainSave.Instance.m_name;
             if (Input.GetKeyDown(KeyCode.Space))
             {
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
@@ -72,5 +91,12 @@ public class MainManager : MonoBehaviour
     {
         m_GameOver = true;
         GameOverText.SetActive(true);
+
+        
+    }
+
+    public void MainToMenu()
+    {
+        Application.LoadLevel(0);
     }
 }
